@@ -1,0 +1,40 @@
+services:
+  ssem-influxdb:
+    image: influxdb:2.7
+    container_name: ssem-influxdb
+    restart: unless-stopped
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=ssem_admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=ssem_password123
+      - DOCKER_INFLUXDB_INIT_ORG=SSEM_Org
+      - DOCKER_INFLUXDB_INIT_BUCKET=ssem_data
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=ssem_token_123456789
+    ports:
+      - "8086:8086"
+    volumes:
+      - ./influxdb/data:/var/lib/influxdb2
+      - ./influxdb/config:/etc/influxdb2
+    networks:
+      - ssem-network
+
+  ssem-grafana:
+    image: grafana/grafana:10.2.0
+    container_name: ssem-grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=ssem_admin
+      - GF_SECURITY_ADMIN_PASSWORD=ssem_grafana123
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - ssem-influxdb
+    networks:
+      - ssem-network
+
+networks:
+  ssem-network:
+    driver: bridge

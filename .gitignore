@@ -1,0 +1,14 @@
+# Ignore local data and temporary files
+*.log
+.env
+*.tmp
+*.bak
+
+# Docker volumes
+influxdb/data/
+grafana/data/
+
+# VS Code, OS, Python caches
+.vscode/
+__pycache__/
+.DS_Store
